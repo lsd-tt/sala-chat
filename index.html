@@ -63,7 +63,7 @@
 <body>
 <div id="app">
 
-    <div id="error-banner">⚠️ No se pudo conectar con el servidor. Revisá tu conexión o recargá la página.</div>
+    <div id="error-banner">⚠️ No se pudo conectar con el servidor.</div>
 
     <div id="registro-screen">
         <div class="icono">💬</div>
@@ -72,7 +72,7 @@
         <div class="form">
             <input type="text" id="nombre-input" placeholder="Tu nombre..." maxlength="20" autofocus />
             <button id="registrar-btn">Unirse</button>
-            <div id="registro-status">Sin registro</div>
+            <div id="registro-status">Conectando...</div>
         </div>
     </div>
 
@@ -92,9 +92,11 @@
     </div>
 </div>
 
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
 <script>
     (function() {
-        // Usar la URL del servidor actual (Railway)
+        // Conectar a Socket.io en el mismo servidor
         const socket = io();
 
         let nombreRegistrado = null;
@@ -195,12 +197,14 @@
             mostrarError(false);
         });
 
-        socket.on('connect_error', function() {
+        socket.on('connect_error', function(err) {
+            console.error('❌ Error de conexión:', err);
             mostrarError(true);
             registroStatus.textContent = 'Error de conexión.';
         });
 
         socket.on('disconnect', function() {
+            console.log('❌ Desconectado');
             mostrarError(true);
             registroStatus.textContent = 'Desconectado.';
             mensajeInput.disabled = true;
@@ -209,6 +213,7 @@
         });
 
         socket.on('registro_exitoso', function(nombre) {
+            console.log('✅ Registro exitoso:', nombre);
             nombreRegistrado = nombre;
             registroScreen.classList.add('hidden');
             registroStatus.textContent = 'Conectado como "' + nombre + '"';
@@ -219,6 +224,7 @@
         });
 
         socket.on('registro_fallido', function(mensaje) {
+            console.log('❌ Registro fallido:', mensaje);
             registroStatus.textContent = '❌ ' + mensaje;
             nombreInput.disabled = false;
             registrarBtn.disabled = false;
@@ -226,20 +232,24 @@
         });
 
         socket.on('historial', function(historial) {
+            console.log('📜 Historial recibido:', historial.length, 'mensajes');
             historial.forEach(function(msg) {
                 agregarMensaje(msg);
             });
         });
 
         socket.on('mensaje_sistema', function(data) {
+            console.log('📢 Mensaje sistema:', data);
             agregarMensaje(data);
         });
 
         socket.on('mensaje', function(data) {
+            console.log('💬 Mensaje de', data.nombre, ':', data.mensaje);
             agregarMensaje(data);
         });
 
         socket.on('actualizar_usuarios', function(usuarios) {
+            console.log('👥 Usuarios conectados:', usuarios.length);
             userCountSpan.textContent = usuarios.length;
         });
 
