@@ -2,290 +2,105 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chat Anónimo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Chat · Anónimo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #0d0d0d;
-            color: #e0e0e0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 10px;
-        }
-        #chat-container {
-            background: #1a1a1a;
-            border: 1px solid #333;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 700px;
-            height: 90vh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html { font-size: 16px; }
+        html, body { height: 100%; width: 100%; overflow: hidden; font-family: 'Inter', sans-serif; background: #f1f5f9; color: #0f172a; touch-action: manipulation; }
+        #app { display: flex; flex-direction: column; height: 100dvh; width: 100vw; position: relative; background: #ffffff; }
 
-        #header {
-            background: #111;
-            padding: 12px 16px;
-            border-bottom: 1px solid #333;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-shrink: 0;
-        }
-        #header h1 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #e0e0e0;
-        }
-        #header h1 span {
-            color: #7bb8d0;
-        }
-        #user-count {
-            font-size: 0.8rem;
-            color: #888;
-            background: #222;
-            padding: 4px 12px;
-            border-radius: 20px;
-        }
+        #registro-screen { position: absolute; inset: 0; background: #f8fafc; z-index: 20; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; transition: opacity 0.3s ease; }
+        #registro-screen.hidden { opacity: 0; pointer-events: none; }
+        #registro-screen .icono { font-size: 3.5rem; margin-bottom: 0.25rem; line-height: 1; }
+        #registro-screen h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; color: #0f172a; margin-bottom: 0.1rem; }
+        #registro-screen h2 span { color: #64748b; font-weight: 400; }
+        #registro-screen .sub { color: #94a3b8; font-size: 1rem; margin-bottom: 2rem; text-align: center; }
+        #registro-screen .form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 1rem; padding: 0 10px; }
+        #registro-screen .form input { width: 100%; padding: 0.9rem 1rem; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1.1rem; font-family: 'Inter', sans-serif; background: #ffffff; outline: none; text-align: center; transition: border-color 0.2s; }
+        #registro-screen .form input:focus { border-color: #0f172a; }
+        #registro-screen .form button { width: 100%; padding: 0.9rem; background: #0f172a; color: #ffffff; border: none; border-radius: 12px; font-weight: 700; font-size: 1.1rem; cursor: pointer; font-family: 'Inter', sans-serif; transition: background 0.2s; box-shadow: 0 2px 6px rgba(15,23,42,0.15); }
+        #registro-screen .form button:active { transform: scale(0.96); }
+        #registro-screen .form button:disabled { opacity: 0.5; transform: none; cursor: not-allowed; }
+        #registro-status { font-size: 0.9rem; color: #64748b; text-align: center; margin-top: 0.5rem; min-height: 1.5rem; font-weight: 500; }
 
-        #messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            background: #121212;
-        }
-        #messages .msg {
-            padding: 6px 10px;
-            border-radius: 6px;
-            word-wrap: break-word;
-            max-width: 85%;
-            animation: fadeIn 0.2s ease;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        #messages .msg .nombre {
-            font-weight: 600;
-            color: #7bb8d0;
-            margin-right: 6px;
-        }
-        #messages .msg .texto {
-            color: #e0e0e0;
-        }
-        #messages .msg .timestamp {
-            font-size: 0.6rem;
-            color: #555;
-            margin-left: 8px;
-        }
-        #messages .msg.propio {
-            align-self: flex-end;
-            background: #1e3a5f;
-        }
-        #messages .msg.propio .nombre {
-            color: #7bb8d0;
-        }
-        #messages .msg.otro {
-            align-self: flex-start;
-            background: #222;
-        }
-        #messages .msg.sistema {
-            align-self: center;
-            color: #888;
-            font-style: italic;
-            font-size: 0.8rem;
-            padding: 4px 12px;
-            background: transparent;
-            max-width: 100%;
-        }
-        #messages .msg.sistema .nombre {
-            color: #888;
-        }
+        #error-banner { display: none; background: #fee2e2; color: #dc2626; padding: 0.6rem 1rem; text-align: center; font-weight: 600; font-size: 0.9rem; border-bottom: 2px solid #fecaca; flex-shrink: 0; }
+        #error-banner.visible { display: block; }
 
-        #registro-area {
-            padding: 12px 16px;
-            border-top: 1px solid #333;
-            background: #111;
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-            flex-wrap: wrap;
-        }
-        #registro-area input {
-            flex: 1;
-            padding: 8px 12px;
-            background: #222;
-            border: 1px solid #444;
-            border-radius: 6px;
-            color: #e0e0e0;
-            font-size: 0.9rem;
-            min-width: 120px;
-        }
-        #registro-area input:focus {
-            outline: none;
-            border-color: #7bb8d0;
-        }
-        #registro-area button {
-            padding: 8px 20px;
-            background: #7bb8d0;
-            border: none;
-            border-radius: 6px;
-            color: #0d0d0d;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: background 0.2s;
-        }
-        #registro-area button:hover:not(:disabled) {
-            background: #5a9ab0;
-        }
-        #registro-area button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        #registro-status {
-            width: 100%;
-            font-size: 0.8rem;
-            color: #888;
-            text-align: center;
-            margin-top: 4px;
-        }
+        #header { padding: 0.8rem 1rem; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; min-height: 56px; }
+        #header h1 { font-size: 1.1rem; font-weight: 600; color: #0f172a; }
+        #header-right { display: flex; align-items: center; gap: 0.8rem; }
+        #user-count { font-size: 0.8rem; font-weight: 600; color: #475569; background: #f1f5f9; padding: 0.2rem 0.8rem; border-radius: 20px; }
+        #salir-btn { background: none; border: none; color: #ef4444; font-size: 0.9rem; cursor: pointer; font-family: 'Inter', sans-serif; font-weight: 600; padding: 0.3rem 0.8rem; border-radius: 8px; }
+        #salir-btn:active { background: #fee2e2; }
 
-        #input-area {
-            padding: 12px 16px;
-            border-top: 1px solid #333;
-            background: #111;
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-        #input-area input {
-            flex: 1;
-            padding: 8px 12px;
-            background: #222;
-            border: 1px solid #444;
-            border-radius: 6px;
-            color: #e0e0e0;
-            font-size: 0.9rem;
-        }
-        #input-area input:focus {
-            outline: none;
-            border-color: #7bb8d0;
-        }
-        #input-area input:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-        }
-        #input-area button {
-            padding: 8px 20px;
-            background: #7bb8d0;
-            border: none;
-            border-radius: 6px;
-            color: #0d0d0d;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: background 0.2s;
-        }
-        #input-area button:hover:not(:disabled) {
-            background: #5a9ab0;
-        }
-        #input-area button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        #messages { flex: 1; overflow-y: auto; padding: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem; background: #f8fafc; }
+        .msg { display: flex; flex-direction: column; max-width: 85%; padding: 0.6rem 0.9rem; border-radius: 16px; font-size: 0.95rem; line-height: 1.4; word-break: break-word; }
+        .msg .texto { color: #0f172a; }
+        .msg .nombre { font-weight: 700; font-size: 0.75rem; color: #475569; margin-bottom: 0.1rem; }
+        .msg .timestamp { font-size: 0.6rem; color: #94a3b8; margin-top: 0.2rem; align-self: flex-end; }
+        .msg.propio { background: #dbeafe; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .msg.propio .nombre { color: #1e40af; }
+        .msg.otro { background: #ffffff; align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #e9edf2; }
+        .msg.sistema { background: #e2e8f0; align-self: center; padding: 0.4rem 1rem; font-size: 0.75rem; color: #475569; font-style: italic; max-width: 90%; border-radius: 20px; border: none; }
+        .msg.sistema .nombre { display: none; }
 
-        /* Indicador de escritura */
-        #escribiendo-indicador {
-            padding: 4px 16px;
-            font-size: 0.75rem;
-            color: #666;
-            min-height: 20px;
-            font-style: italic;
-            background: #0a0a0a;
-            border-top: 1px solid #1a1a1a;
-        }
+        #input-area { padding: 0.6rem 0.8rem 0.8rem 0.8rem; background: #ffffff; border-top: 1px solid #e2e8f0; display: flex; gap: 0.6rem; flex-shrink: 0; align-items: center; padding-bottom: max(0.8rem, env(safe-area-inset-bottom)); }
+        #input-area input { flex: 1; padding: 0.7rem 1rem; border: 2px solid #e2e8f0; border-radius: 24px; font-size: 0.95rem; font-family: 'Inter', sans-serif; background: #f8fafc; outline: none; transition: border-color 0.2s; }
+        #input-area input:focus { border-color: #0f172a; background: #ffffff; }
+        #input-area input:disabled { opacity: 0.4; }
+        #input-area button { padding: 0.7rem 1.2rem; background: #0f172a; color: #ffffff; border: none; border-radius: 24px; font-weight: 600; font-size: 0.9rem; cursor: pointer; font-family: 'Inter', sans-serif; white-space: nowrap; transition: transform 0.1s; box-shadow: 0 2px 6px rgba(15,23,42,0.15); }
+        #input-area button:active { transform: scale(0.94); }
+        #input-area button:disabled { opacity: 0.4; transform: none; cursor: not-allowed; }
 
-        #messages::-webkit-scrollbar {
-            width: 6px;
-        }
-        #messages::-webkit-scrollbar-track {
-            background: #1a1a1a;
-        }
-        #messages::-webkit-scrollbar-thumb {
-            background: #444;
-            border-radius: 3px;
-        }
-        #messages::-webkit-scrollbar-thumb:hover {
-            background: #666;
-        }
-
-        @media (max-width: 500px) {
-            #registro-area {
-                flex-direction: column;
-            }
-            #registro-area input {
-                min-width: unset;
-            }
-            #registro-area button {
-                width: 100%;
-            }
-            #input-area {
-                flex-direction: column;
-            }
-            #input-area button {
-                width: 100%;
-            }
-            #header {
-                flex-direction: column;
-                gap: 4px;
-                align-items: flex-start;
-            }
-        }
+        #messages::-webkit-scrollbar { width: 4px; }
+        #messages::-webkit-scrollbar-track { background: #f1f5f9; }
+        #messages::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 20px; }
     </style>
 </head>
 <body>
+<div id="app">
 
-    <div id="chat-container">
-        <div id="header">
-            <h1>💬 Chat <span>Anónimo</span></h1>
-            <span id="user-count">0 usuarios</span>
-        </div>
+    <div id="error-banner">⚠️ No se pudo conectar con el servidor. Revisá tu conexión o recargá la página.</div>
 
-        <div id="messages"></div>
-
-        <div id="escribiendo-indicador"></div>
-
-        <div id="registro-area">
-            <input type="text" id="nombre-input" placeholder="Elegí un nombre..." maxlength="20" />
+    <div id="registro-screen">
+        <div class="icono">💬</div>
+        <h2>Chat <span>anonimo</span></h2>
+        <p class="sub">Elegi un nombre para entrar</p>
+        <div class="form">
+            <input type="text" id="nombre-input" placeholder="Tu nombre..." maxlength="20" autofocus />
             <button id="registrar-btn">Unirse</button>
-            <div id="registro-status">Elegí un nombre para empezar</div>
-        </div>
-
-        <div id="input-area">
-            <input type="text" id="mensaje-input" placeholder="Escribí algo..." disabled />
-            <button id="enviar-btn" disabled>Enviar</button>
+            <div id="registro-status">Sin registro</div>
         </div>
     </div>
 
-    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <div id="header">
+        <h1>Chat</h1>
+        <div id="header-right">
+            <span id="user-count">0</span>
+            <button id="salir-btn" style="display:none;">Salir</button>
+        </div>
+    </div>
 
-    <script>
+    <div id="messages"></div>
+
+    <div id="input-area">
+        <input type="text" id="mensaje-input" placeholder="Escribi un mensaje..." disabled />
+        <button id="enviar-btn" disabled>Enviar</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Usar la URL del servidor actual (Railway)
         const socket = io();
 
-        // DOM
+        let nombreRegistrado = null;
+
+        const errorBanner = document.getElementById('error-banner');
+        const registroScreen = document.getElementById('registro-screen');
         const messagesDiv = document.getElementById('messages');
         const nombreInput = document.getElementById('nombre-input');
         const registrarBtn = document.getElementById('registrar-btn');
@@ -293,10 +108,11 @@
         const mensajeInput = document.getElementById('mensaje-input');
         const enviarBtn = document.getElementById('enviar-btn');
         const userCountSpan = document.getElementById('user-count');
-        const escribiendoIndicador = document.getElementById('escribiendo-indicador');
+        const salirBtn = document.getElementById('salir-btn');
 
-        let nombreRegistrado = null;
-        let timeoutEscribiendo = null;
+        function mostrarError(mostrar) {
+            errorBanner.classList.toggle('visible', mostrar);
+        }
 
         function agregarMensaje(data) {
             const div = document.createElement('div');
@@ -308,120 +124,128 @@
             } else {
                 const esPropio = (data.nombre === nombreRegistrado);
                 div.classList.add(esPropio ? 'propio' : 'otro');
-                
-                const timestamp = data.timestamp ? new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-                div.innerHTML = `
-                    <span class="nombre">${data.nombre}</span>
-                    <span class="texto">${data.mensaje}</span>
-                    <span class="timestamp">${timestamp}</span>
-                `;
+                const hora = data.timestamp ? new Date(data.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+                div.innerHTML = '<span class="nombre">' + data.nombre + '</span><span class="texto">' + data.mensaje + '</span><span class="timestamp">' + hora + '</span>';
             }
 
             messagesDiv.appendChild(div);
             messagesDiv.scrollTop = messagesDiv.scrollHeight;
         }
 
-        // Registrar
-        registrarBtn.addEventListener('click', () => {
-            const nombre = nombreInput.value.trim();
-            if (!nombre) {
-                registroStatus.textContent = '❌ Escribí un nombre.';
+        function registrarUsuario(nombre) {
+            const nombreTrim = nombre.trim();
+            if (!nombreTrim || nombreTrim.length < 2) {
+                registroStatus.textContent = '⚠️ Mínimo 2 caracteres.';
                 return;
             }
-            if (nombre.length < 2) {
-                registroStatus.textContent = '❌ El nombre debe tener al menos 2 caracteres.';
-                return;
-            }
-            if (nombre.length > 20) {
-                registroStatus.textContent = '❌ El nombre no puede tener más de 20 caracteres.';
+            if (nombreTrim.length > 20) {
+                registroStatus.textContent = '⚠️ Máximo 20 caracteres.';
                 return;
             }
 
-            socket.emit('registrar', nombre);
+            socket.emit('registrar', nombreTrim);
             registroStatus.textContent = '⏳ Registrando...';
             registrarBtn.disabled = true;
             nombreInput.disabled = true;
-        });
+        }
 
-        nombreInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') registrarBtn.click();
-        });
-
-        // Registro exitoso
-        socket.on('registro_exitoso', (nombre) => {
-            nombreRegistrado = nombre;
-            registroStatus.textContent = `✅ Conectado como "${nombre}"`;
-            mensajeInput.disabled = false;
-            enviarBtn.disabled = false;
-            mensajeInput.focus();
-        });
-
-        // Registro fallido
-        socket.on('registro_fallido', (mensaje) => {
-            registroStatus.textContent = `❌ ${mensaje}`;
-            nombreInput.disabled = false;
-            registrarBtn.disabled = false;
-            nombreInput.focus();
-            nombreInput.select();
-        });
-
-        // Historial
-        socket.on('historial', (historial) => {
-            historial.forEach(msg => agregarMensaje(msg));
-        });
-
-        // Mensajes del sistema
-        socket.on('mensaje_sistema', (data) => {
-            agregarMensaje(data);
-        });
-
-        // Mensajes de usuarios
-        socket.on('mensaje', (data) => {
-            agregarMensaje(data);
-        });
-
-        // Actualizar usuarios
-        socket.on('actualizar_usuarios', (usuarios) => {
-            userCountSpan.textContent = `${usuarios.length} usuarios`;
-        });
-
-        // Indicador de escritura
-        socket.on('usuario_escribiendo', (data) => {
-            if (data.escribiendo) {
-                escribiendoIndicador.textContent = `${data.nombre} está escribiendo...`;
-                clearTimeout(timeoutEscribiendo);
-            } else {
-                timeoutEscribiendo = setTimeout(() => {
-                    escribiendoIndicador.textContent = '';
-                }, 1000);
+        function enviarMensaje(texto) {
+            if (!nombreRegistrado) {
+                registroStatus.textContent = 'No estás registrado.';
+                return;
             }
+            if (!texto || texto.trim() === '') return;
+            socket.emit('mensaje', texto.trim());
+        }
+
+        function salir() {
+            socket.disconnect();
+            location.reload();
+        }
+
+        // Event listeners
+        registrarBtn.addEventListener('click', function() {
+            registrarUsuario(nombreInput.value);
         });
 
-        // Enviar mensaje
-        enviarBtn.addEventListener('click', () => {
-            const contenido = mensajeInput.value.trim();
-            if (!contenido) return;
+        nombreInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') registrarUsuario(nombreInput.value);
+        });
 
-            socket.emit('mensaje', contenido);
+        enviarBtn.addEventListener('click', function() {
+            enviarMensaje(mensajeInput.value);
             mensajeInput.value = '';
             mensajeInput.focus();
         });
 
-        mensajeInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') enviarBtn.click();
-        });
-
-        // Indicador de escritura
-        mensajeInput.addEventListener('input', () => {
-            if (nombreRegistrado) {
-                socket.emit('escribiendo', mensajeInput.value.length > 0);
+        mensajeInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                enviarMensaje(mensajeInput.value);
+                mensajeInput.value = '';
+                mensajeInput.focus();
             }
         });
 
-        window.addEventListener('beforeunload', () => {
-            socket.disconnect();
-        });
-    </script>
+        salirBtn.addEventListener('click', salir);
 
+        // Socket.io events
+        socket.on('connect', function() {
+            console.log('✅ Conectado al servidor');
+            registroStatus.textContent = 'Conectado. Elegí un nombre.';
+            mostrarError(false);
+        });
+
+        socket.on('connect_error', function() {
+            mostrarError(true);
+            registroStatus.textContent = 'Error de conexión.';
+        });
+
+        socket.on('disconnect', function() {
+            mostrarError(true);
+            registroStatus.textContent = 'Desconectado.';
+            mensajeInput.disabled = true;
+            enviarBtn.disabled = true;
+            salirBtn.style.display = 'none';
+        });
+
+        socket.on('registro_exitoso', function(nombre) {
+            nombreRegistrado = nombre;
+            registroScreen.classList.add('hidden');
+            registroStatus.textContent = 'Conectado como "' + nombre + '"';
+            mensajeInput.disabled = false;
+            enviarBtn.disabled = false;
+            salirBtn.style.display = 'inline';
+            mensajeInput.focus();
+        });
+
+        socket.on('registro_fallido', function(mensaje) {
+            registroStatus.textContent = '❌ ' + mensaje;
+            nombreInput.disabled = false;
+            registrarBtn.disabled = false;
+            nombreInput.focus();
+        });
+
+        socket.on('historial', function(historial) {
+            historial.forEach(function(msg) {
+                agregarMensaje(msg);
+            });
+        });
+
+        socket.on('mensaje_sistema', function(data) {
+            agregarMensaje(data);
+        });
+
+        socket.on('mensaje', function(data) {
+            agregarMensaje(data);
+        });
+
+        socket.on('actualizar_usuarios', function(usuarios) {
+            userCountSpan.textContent = usuarios.length;
+        });
+
+        // Iniciar
+        nombreInput.focus();
+    })();
+</script>
 </body>
 </html>
